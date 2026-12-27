@@ -1,1 +1,21 @@
-AIWorkSpace
+AIWorkSpace/
+
+# ModelSim simulation artifacts
+sim/work/
+sim/lint_work/
+sim/logs/
+*.wlf
+transcript
+modelsim.ini
+*.vcd
+*.fst
+
+# Vivado temporary outputs
+src/vivado/*.cache/
+src/vivado/*.hw/
+src/vivado/*.ip_user_files/
+src/vivado/*.runs/
+src/vivado/*.sim/
+*.jou
+*.log
+*.str

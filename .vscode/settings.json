@@ -1,0 +1,7 @@
+{
+    "verilog.linting.linter": "modelsim",
+    "verilog.linting.modelsim.work": "E:/project/FPGA_Project/Self/FPGA-AXI-learning/sim/lint_work",
+    "verilog.linting.modelsim.arguments": "-sv -lint -error 2623 -L E:/project/FPGA_Project/Self/FPGA-AXI-learning/sim/lint_work",
+    "verilog.slangServer.enabled": true,
+    "verilog.slangServer.runtime": "auto"
+}
