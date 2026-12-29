@@ -54,13 +54,11 @@ module AXI4_EAMonitor
 //------------------------------------------------------------------------------
 // 1. 监视记录表（按 ID 分槽：每个 ID 同一时间仅监视 1 段字节区间）
 //------------------------------------------------------------------------------
-localparam int NUM_IDS = 1 << AXI4_ID_W;
-
-logic [NUM_IDS-1:0]         monitor_valid;                  // 槽位有效标志
-logic [AXI4_ADDR_W-1:0]     monitor_startAddr [0:NUM_IDS-1];// 独占读起始字节地址
-logic [AXI4_ADDR_W-1:0]     monitor_endAddr   [0:NUM_IDS-1];// 独占读结束字节地址
-logic [7:0]                 monitor_len       [0:NUM_IDS-1];// 独占读突发长度 ARLEN
-logic [2:0]                 monitor_size      [0:NUM_IDS-1];// 独占读单拍位宽 ARSIZE
+logic [AXI4_NUM_IDS-1:0]    monitor_valid;                       // 槽位有效标志
+logic [AXI4_ADDR_W-1:0]     monitor_startAddr [0:AXI4_NUM_IDS-1];// 独占读起始字节地址
+logic [AXI4_ADDR_W-1:0]     monitor_endAddr   [0:AXI4_NUM_IDS-1];// 独占读结束字节地址
+logic [7:0]                 monitor_len       [0:AXI4_NUM_IDS-1];// 独占读突发长度 ARLEN
+logic [2:0]                 monitor_size      [0:AXI4_NUM_IDS-1];// 独占读单拍位宽 ARSIZE
 
 //------------------------------------------------------------------------------
 // 2. 读写独占属性与字节地址区间计算（同类逻辑集中计算）
@@ -157,7 +155,7 @@ always_ff @(posedge clk or negedge rst_n) begin
 
         // 事件 3：有效写碰撞清零（扫描全部 16 槽，地址区间有交集的一律作废）
         if (write_commit) begin
-            for (int i = 0; i < NUM_IDS; i++) begin
+            for (int i = 0; i < AXI4_NUM_IDS; i++) begin
                 if (monitor_valid[i] &&
                     (write_startAddr <= monitor_endAddr[i]) &&
                     (write_endAddr   >= monitor_startAddr[i])) begin

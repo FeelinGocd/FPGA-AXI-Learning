@@ -46,8 +46,6 @@ module AXI4_protocol_chk
     output int unsigned AXI4_protocolChk_errCnt
 );
 
-localparam int NUM_IDS = 1 << AXI4_ID_W;
-
 //------------------------------------------------------------------------------
 // 1. SVA 断言：复位期间五通道 VALID 必须全为 0
 //------------------------------------------------------------------------------
@@ -131,10 +129,10 @@ int unsigned aw_len_q    [$];
 int unsigned w_beats_q   [$];
 int unsigned w_beat_cnt;
 
-logic        aw_lock_q   [0:NUM_IDS-1][$];
-int unsigned ar_len_q    [0:NUM_IDS-1][$];
-logic        ar_lock_q   [0:NUM_IDS-1][$];
-int unsigned r_beat_cnt  [0:NUM_IDS-1];
+logic        aw_lock_q   [0:AXI4_NUM_IDS-1][$];
+int unsigned ar_len_q    [0:AXI4_NUM_IDS-1][$];
+logic        ar_lock_q   [0:AXI4_NUM_IDS-1][$];
+int unsigned r_beat_cnt  [0:AXI4_NUM_IDS-1];
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -142,7 +140,7 @@ always @(posedge clk or negedge rst_n) begin
         aw_len_q.delete();
         w_beats_q.delete();
         w_beat_cnt              <= 0;
-        for (int i = 0; i < NUM_IDS; i++) begin
+        for (int i = 0; i < AXI4_NUM_IDS; i++) begin
             aw_lock_q[i].delete();
             ar_len_q[i].delete();
             ar_lock_q[i].delete();

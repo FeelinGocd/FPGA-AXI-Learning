@@ -13,10 +13,11 @@ package AXI4_common_pkg;
 //------------------------------------------------------------------------------
 // 默认总线位宽参数（供五通道打包结构体统一引用）
 //------------------------------------------------------------------------------
-localparam int AXI4_ID_W   = 4;
-localparam int AXI4_ADDR_W = 32;
-localparam int AXI4_DATA_W = 32;
-localparam int AXI4_STRB_W = AXI4_DATA_W / 8;
+localparam int AXI4_ID_W    = 4;
+localparam int AXI4_NUM_IDS = 1 << AXI4_ID_W;
+localparam int AXI4_ADDR_W  = 32;
+localparam int AXI4_DATA_W  = 32;
+localparam int AXI4_STRB_W  = AXI4_DATA_W / 8;
 
 //------------------------------------------------------------------------------
 // 突发类型编码（AWBURST / ARBURST）

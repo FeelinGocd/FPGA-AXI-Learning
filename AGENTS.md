@@ -13,11 +13,13 @@
   - 示例：`AXI4_common_pkg.sv`、`AXI4_EAMonitor.sv`、`skidBuffer.sv`、`syncFifo_fwft.sv`、`asyncFifo_fwft.sv`、`SRAM_dp_mem.sv`、`AXI4_slave_default.sv`、`AXI4_slave_SRAM.sv`、`AXI4_slave_default_tb.sv`。
 - **端口与连线信号名**：协议模块采用三段式 **`总线_归属_驼峰线名`**，通用无协议积木采用两段式 **`模块简称_驼峰线名`**，**均不加 `_i` / `_o` 方向后缀**，不区分令人混淆的 `m_` / `s_`。
   - **单模块端口**：`总线_模块名_信号`，例：`AXI4_defaultSlave_AWID`、`AXI4_SRAM_AW`、`AXI4_SRAM_AWVALID`、`AXI4_EAMonitor_pass`。
+  - **跨模块互联同名铁律**：相邻模块互联时，上游出口一旦定好信号后缀（如 `slaveId`、`AxID`、`grantId`），下游对应入口必须沿用**相同的后缀名**（只替换模块归属前缀），严禁私自改词或额外乱加 `req` / `back` 等冗余前缀。
   - **顶层模块间互联线网**：`总线_谁2谁_信号`，例：`AXI4_dma2xbar_AW`、`AXI4_xbar2sram_AW`、`AXI4_xbar2apb_AW`。
   - **AXI / APB / AXI-Stream 官方协议信号名一律全大写**（与 ARM AMBA 规范保持一致）。
   - 通用非协议积木内部线名合并成驼峰式：
     - 例：`skid_inValid`、`skid_outData`、`fifo_inReady`、`afifo_outValid`、`SRAM_wrEn`。
   - 全局时钟与低有效复位统一为：`clk` / `rst_n`（异步双钟域为 `wr_clk` / `wr_rst_n`、`rd_clk` / `rd_rst_n`）。
+- **模块例化名**：单次例化采用 `u_<完整模块名>`（如 `u_AXI4_slave_default`）；同一模块按通道/角色多次例化时采用 `u_<通道前缀>_<完整模块名>`（如 `u_AR_AXI4_addrDecoder`、`u_AR_AXI4_idScoreboard`、`u_AR_AXI4_qosArbiter`、`u_R_AXI4_rrArbiter`）。
 
 ---
 

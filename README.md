@@ -35,10 +35,10 @@
 ```text
 FPGA-AXI-learning/
 ├── RTL/
-│   ├── pkg/                # AXI4_common_pkg.sv 等全局类型、枚举、结构体定义
+│   ├── pkg/                # AXI4_common_pkg.sv, AXI4_crossbar_pkg.sv 等全局协议与互联配置包
 │   ├── common/             # skidBuffer.sv, syncFifo_fwft.sv, asyncFifo_fwft.sv, SRAM_dp_mem.sv
 │   ├── slave/              # interface/(AXI4_slave_Bus, AXI4_EAMonitor, AXI4_slave_interface), AXI4_slave_SRAM, AXI4_slave_default, AXI4_slave_periphWrap
-│   ├── crossbar/           # AXI4_addrDecoder.sv, AXI4_qosArbiter.sv, AXI4_idScoreboard.sv, AXI4_crossbar_top.sv
+│   ├── crossbar/           # AXI4_addrDecoder.sv, AXI4_qosArbiter.sv, AXI4_rrArbiter.sv, AXI4_idScoreboard.sv, AXI4_crossbar_top.sv
 │   ├── bridge/             # AXI4_toApb_bridge.sv, APB_slave_regs.sv
 │   ├── stream/             # AXIS_data_fifo.sv, AXIS_width_gearbox.sv
 │   ├── master/             # AXI4_master_dma.sv, AXI4_master_cpuBasic.sv
@@ -74,11 +74,11 @@ FPGA-AXI-learning/
 
 **目标**：彻底摆脱官方黑盒 `Axi_Mux`，手写具备真实 SoC 特征的多主多从交换矩阵。
 
-- [ ] **2.1 地址译码与 Region**：手写 `AXI4_addrDecoder.sv`，支持多 Slave 地址映射、输出 `AxREGION`，未命中自动路由至 Default Slave。
-- [ ] **2.2 仲裁器**：手写 `AXI4_qosArbiter.sv`，实现 `AxQOS` 优先级 + Round-Robin 轮询 + 老化（Aging）防饿死机制。
-- [ ] **2.3 跨 Slave 同 ID 记分牌**：手写 `AXI4_idScoreboard.sv`，保障同一 Master 相同 ID 事务跨不同 Slave 时不违背 AXI 保序规则。
-- [ ] **2.4 Crossbar 顶层集成**：手写 `AXI4_crossbar_top.sv`（入口 Skid Buffer + 写突发通道锁定直至 `WLAST` + 读写五通道独立并行）。
-- [ ] **2.5 并发与混流尾延迟验证**：验证 M0/M1 并发与冲突竞争，并构造“DMA 长 Burst + CPU 单拍 CSR 读”混流场景观测 p99 尾延迟与 `AxQOS` 效果。
+- [x] **2.1 地址译码与 Region**：手写 `AXI4_crossbar_pkg.sv` 与 `AXI4_addrDecoder.sv`，支持多 Slave 地址映射、输出 `AxREGION`，未命中自动路由至 Default Slave。
+- [x] **2.2 仲裁器**：手写 `AXI4_qosArbiter.sv`，实现 `AxQOS` 优先级 + Round-Robin 轮询 + 老化（Aging）防饿死与反压锁定机制。
+- [x] **2.3 跨 Slave 同 ID 记分牌**：手写 `AXI4_idScoreboard.sv`，保障同一 Master 相同 ID 事务跨不同 Slave 时不违背 AXI 保序规则。
+- [x] **2.4 Crossbar 顶层集成**：手写 `AXI4_rrArbiter.sv` 与单层平铺全参数化 `AXI4_crossbar_top.sv`（内置 Default Slave + ID 高位主机标记 + 双 `syncFifo_fwft` 写突发保序 + 读写五通道独立并行）。
+- [x] **2.5 并发与混流尾延迟验证**：接 2 颗真实 `AXI4_slave_SRAM` + 4 颗 `AXI4_protocol_chk` 探针，跑通并发、QoS 抢占、跨从机同 ID 保序、跨主独占访问、越界 `DECERR`、双 FIFO 写压测，并实测“DMA 16-beat 长突发 + CPU 流水单拍读”混流尾延迟（`QoS=1` avg 17.8 / p99 19 拍 → `QoS=15` avg 5.0 / p99 15 拍）。
 
 ---
 
@@ -121,6 +121,6 @@ FPGA-AXI-learning/
 ## 6. 交付物验收 Checklist
 
 - [x] **Phase 1**：`skidBuffer.sv` + `AXI4_slave_SRAM.sv`（含 `AXI4_slave_interface` + 可选 `AXI4_EAMonitor.sv`）+ SVA 协议探针 `AXI4_protocol_chk.sv` 全绿
-- [ ] **Phase 2**：`AXI4_crossbar_top.sv` + 并发/竞争/混流 p99 延迟仿真波形（无死锁、保序正确）
+- [x] **Phase 2**：`AXI4_crossbar_top.sv` + 并发/竞争/混流 p99 延迟仿真回归（无死锁、保序正确、4 路 SVA 探针 0 违例）
 - [ ] **Phase 3**：`AXI4_toApb_bridge.sv` + `AXIS_data_fifo.sv` / `AXIS_width_gearbox.sv` 全通路高反压无丢包
 - [ ] **Phase 4**：`AXI4_master_dma.sv` + `SoC_mini_top.sv` 端到端系统级仿真通过
